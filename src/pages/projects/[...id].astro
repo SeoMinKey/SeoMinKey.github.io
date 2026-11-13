@@ -1,0 +1,108 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import FormattedDate from "@components/FormattedDate.astro";
+import { readingTime } from "@lib/utils";
+import BackToPrevious from "@components/BackToPrevious.astro";
+import Link from "@components/Link.astro";
+import TableOfContents from "@components/TableOfContents.astro";
+
+export async function getStaticPaths() {
+  const projects = (await getCollection("projects"))
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return projects.map((project) => ({
+    params: { id: project.id },
+    props: project,
+  }));
+}
+type Props = CollectionEntry<"projects">;
+
+const project = Astro.props;
+const { Content, headings } = await render(project);
+---
+
+<Layout title={project.data.title} description={project.data.description}>
+  <Container>
+    <div class="animate">
+      <BackToPrevious href={project.data.category === "side" ? "/projects" : "/"}>
+        {project.data.category === "side" ? "Side Projects 목록으로" : "Home (Main Systems)으로"}
+      </BackToPrevious>
+    </div>
+    <div class="animate mt-8 mb-8 border-b border-[var(--border-hairline)] pb-6 space-y-2.5">
+      <div class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">
+        <span class="rounded border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide text-[var(--accent)]">
+          {project.data.category === "side" ? "Side" : "Main System"}
+        </span>
+        {project.data.role && (
+          <>
+            <span aria-hidden="true">&bull;</span>
+            <span class="font-mono text-xs">{project.data.role}</span>
+          </>
+        )}
+        <span aria-hidden="true">&bull;</span>
+        <FormattedDate date={project.data.date} />
+        {project.body && (
+          <>
+            <span aria-hidden="true">&bull;</span>
+            <span>{readingTime(project.body)}</span>
+          </>
+        )}
+      </div>
+      <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        {project.data.title}
+      </h1>
+      <p class="max-w-[78ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+        {project.data.description}
+      </p>
+      {
+        project.data.stack && project.data.stack.length > 0 && (
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            {project.data.stack.map((item) => (
+              <span class="rounded bg-[var(--bg-surface-muted)] px-2 py-0.5 font-mono text-xs text-[var(--text-secondary)]">
+                {item}
+              </span>
+            ))}
+          </div>
+        )
+      }
+      {
+        (project.data.demoURL || project.data.repoURL) && (
+          <nav class="flex flex-wrap items-center gap-2 pt-1 text-sm">
+            {project.data.demoURL && (
+              <Link href={project.data.demoURL} external>
+                Demo / Store
+              </Link>
+            )}
+            {project.data.demoURL && project.data.repoURL && (
+              <span aria-hidden="true" class="text-[var(--text-secondary)]">/</span>
+            )}
+            {project.data.repoURL && (
+              <Link href={project.data.repoURL} external>
+                GitHub Repo
+              </Link>
+            )}
+          </nav>
+        )
+      }
+    </div>
+    <div
+      class:list={[
+        "grid grid-cols-1 gap-8",
+        headings.length > 0 && "lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start",
+      ]}
+    >
+      {
+        headings.length > 0 && (
+          <aside class="min-w-0 lg:sticky lg:top-24">
+            <TableOfContents headings={headings} />
+          </aside>
+        )
+      }
+      <article class="animate min-w-0 max-w-[82ch]">
+        <Content />
+      </article>
+    </div>
+  </Container>
+</Layout>

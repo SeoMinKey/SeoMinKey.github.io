@@ -1,0 +1,71 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+type Props = {
+  entry: CollectionEntry<"blog"> | CollectionEntry<"projects">;
+};
+
+const { entry } = Astro.props;
+const isProject = entry.collection === "projects";
+const projectCategory =
+  isProject && "category" in entry.data ? entry.data.category : undefined;
+const projectStack =
+  isProject && "stack" in entry.data && Array.isArray(entry.data.stack)
+    ? entry.data.stack.slice(0, 3)
+    : [];
+---
+
+<a
+  href={`/${entry.collection}/${entry.id}`}
+  class="not-prose panel group relative flex h-full min-w-0 flex-col justify-between gap-3 px-4 py-4 pr-11 transition-colors duration-200 hover:bg-[var(--bg-surface-muted)]"
+>
+  <div class="space-y-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
+      {
+        projectCategory && (
+          <span class="rounded border border-[var(--border-hairline)] px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide text-[var(--accent)]">
+            {projectCategory === "main" ? "Main System" : "Side"}
+          </span>
+        )
+      }
+      <span class="font-semibold text-[var(--text-primary)]">
+        {entry.data.title}
+      </span>
+    </div>
+
+    <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+      {entry.data.description}
+    </p>
+  </div>
+
+  {
+    projectStack.length > 0 && (
+      <div class="mt-auto flex flex-wrap gap-1.5 pt-1">
+        {projectStack.map((item) => (
+          <span class="rounded bg-[var(--bg-surface-muted)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+            {item}
+          </span>
+        ))}
+      </div>
+    )
+  }
+
+  <svg
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    class="absolute right-3.5 top-1/2 size-5 -translate-y-1/2 fill-none stroke-[var(--text-secondary)] stroke-2 transition-colors group-hover:stroke-[var(--accent)]"
+  >
+    <line
+      x1="5"
+      y1="12"
+      x2="19"
+      y2="12"
+      class="translate-x-3 scale-x-0 transition-transform duration-200 ease-out group-hover:translate-x-0 group-hover:scale-x-100 group-focus-visible:translate-x-0 group-focus-visible:scale-x-100"
+    ></line>
+    <polyline
+      points="12 5 19 12 12 19"
+      class="-translate-x-1 transition-transform duration-200 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0"
+    ></polyline>
+  </svg>
+</a>

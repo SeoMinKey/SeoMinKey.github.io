@@ -1,0 +1,165 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import { STACK } from "@consts";
+
+const layers = [
+  {
+    code: "LAYER 01",
+    title: "Hardware & Prototyping",
+    summary: "전자공학·소프트웨어 복수전공을 기반으로 물리 계층 회로를 구성하고 시제품을 제작·검증합니다.",
+    groups: [
+      {
+        label: "SBC & MCU / Sensors",
+        items: [
+          "ODROID-H3 · Raspberry Pi · Arduino · ESP32",
+          "온습도(Zigbee/BLE) · 초음파 센서",
+          "스마트 조명/릴레이 · 모터 · Bluetooth · Wi-Fi",
+        ],
+      },
+      {
+        label: "Circuits & Fabrication",
+        items: [
+          "기초 회로 구성 · 납땜 및 하드웨어 수리",
+          "3D 모델링 (Fusion 360)",
+          "3D 프린팅 기반 거치대·하우징 제작",
+        ],
+      },
+    ],
+  },
+  {
+    code: "LAYER 02",
+    title: "IoT Bridge & Edge",
+    summary: "이종 장비 간의 통신 프로토콜을 중계하고 엣지 AI 및 자동화 파이프라인을 통합합니다.",
+    groups: [
+      {
+        label: "Protocols & Integration",
+        items: [
+          "Zigbee (Sonoff Dongle-E / Zigbee2MQTT)",
+          "Matter · MQTT · HTTP/REST · SSH",
+          "Home Assistant · SmartThings · Telegram Bot API",
+        ],
+      },
+      {
+        label: "Edge AI & Vision",
+        items: [
+          "OpenCV 기반 영상 처리 파이프라인",
+          "MediaPipe 기반 표정·심박수(rPPG) PoC 연동",
+          "현장 센서/장비 상태 이벤트 연동 자동화",
+        ],
+      },
+    ],
+  },
+  {
+    code: "LAYER 03",
+    title: "System & Backend Infra",
+    summary: "무중단 운영을 위한 리눅스 네트워크, 컨테이너 격리, 백엔드 API 및 데이터 저장소를 관리합니다.",
+    groups: [
+      {
+        label: "OS · Containers · Network",
+        items: [
+          "Linux (Ubuntu CLI · Xpenology/NAS)",
+          "Docker / Compose · Portainer",
+          "Reverse Proxy · Netplan/NetworkManager · 포트포워딩",
+        ],
+      },
+      {
+        label: "Backend & Data",
+        items: [
+          "Python (FastAPI · 자동화 스크립트)",
+          "Gradle (로컬 서버 운영) · Git",
+          "MySQL · MongoDB",
+        ],
+      },
+    ],
+  },
+];
+---
+
+<Layout title={STACK.TITLE} description={STACK.DESCRIPTION}>
+  <Container>
+    <div class="space-y-12" data-pagefind-ignore>
+      <header class="animate flex flex-col justify-between gap-3 border-b border-[var(--border-hairline)] pb-6 lg:flex-row lg:items-end">
+        <div class="space-y-2">
+          <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Stack &amp; Capabilities
+          </h1>
+          <p class="max-w-[70ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+            단순 언어 나열이 아닌, <strong class="font-medium text-[var(--text-primary)]">물리 계층에서 서버·서비스까지 문제가 통과하는 3계층 구조</strong> 기준으로 정리한 기술 역량입니다.
+          </p>
+        </div>
+        <span class="font-mono text-xs text-[var(--accent)]">
+          L1 Hardware → L2 Bridge &amp; Edge → L3 System Infra
+        </span>
+      </header>
+
+      <section class="animate grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {
+          layers.map((layer) => (
+            <div class="panel flex min-w-0 flex-col justify-between gap-4 p-5">
+              <div class="space-y-1.5">
+                <p class="font-mono text-xs font-semibold text-[var(--accent)]">
+                  {layer.code}
+                </p>
+                <h2 class="text-lg font-semibold text-[var(--text-primary)]">
+                  {layer.title}
+                </h2>
+                <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {layer.summary}
+                </p>
+              </div>
+              <div class="grid flex-1 grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2 lg:grid-cols-1">
+                {layer.groups.map((group) => (
+                  <div class="space-y-1.5">
+                    <h3 class="font-mono text-xs font-medium text-[var(--text-primary)]">
+                      {group.label}
+                    </h3>
+                    <ul class="space-y-1 text-sm text-[var(--text-secondary)]">
+                      {group.items.map((item) => (
+                        <li>• {item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="animate panel grid grid-cols-1 gap-6 p-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-center">
+        <div class="space-y-2">
+          <p class="font-mono text-xs font-semibold text-[var(--accent)]">
+            WORKFLOW · TOP-DOWN ENGINEERING
+          </p>
+          <h2 class="text-lg font-semibold text-[var(--text-primary)]">
+            AI-Assisted System Engineering
+          </h2>
+          <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+            먼저 <strong class="font-medium text-[var(--text-primary)]">사용 환경, 구현 목적, 하드웨어·네트워크 제약 조건을 기준으로 시스템 요구사항을 직접 설계</strong>합니다.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3.5 space-y-1">
+            <span class="font-mono text-[11px] font-semibold text-[var(--accent)]">01 · ARCHITECTURE</span>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              현장 환경·포트·프로토콜 제약 조건과 계층별 책임을 선행 정의
+            </p>
+          </div>
+          <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3.5 space-y-1">
+            <span class="font-mono text-[11px] font-semibold text-[var(--accent)]">02 · AI COLLABORATION</span>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              AI Agent와 협업해 FastAPI·TypeScript·자동화 스크립트를 신속 구현 및 검증
+            </p>
+          </div>
+          <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3.5 space-y-1">
+            <span class="font-mono text-[11px] font-semibold text-[var(--accent)]">03 · PHYSICAL BUILD</span>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              센서·회로 결선, 납땜 및 Fusion 360 3D 프린팅 하우징까지 직접 제작 완결
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </Container>
+</Layout>

@@ -1,0 +1,503 @@
+---
+import { Code } from "astro:components";
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import ArrowCard from "@components/ArrowCard.astro";
+import Link from "@components/Link.astro";
+import { SITE, HOME, SOCIALS } from "@consts";
+import { getCollection } from "astro:content";
+
+const allProjects = (await getCollection("projects"))
+  .filter((project) => !project.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const mainProjects = allProjects
+  .filter((project) => project.data.category !== "side")
+  .slice(0, SITE.NUM_PROJECTS_ON_HOMEPAGE);
+
+const sideProjects = allProjects
+  .filter((project) => project.data.category === "side")
+  .slice(0, 3);
+
+const stackCode = `interface SystemLayers {
+  hardwarePrototyping: string[];
+  iotBridgeEdge: string[];
+  systemBackendInfra: string[];
+}
+
+interface EngineerProfile {
+  name: string;
+  role: string;
+  major: string;
+  layers: SystemLayers;
+  workflow: string;
+  targetRoles: string[];
+}
+
+const seominkey: EngineerProfile = {
+  name: "서민기 (Minki Seo)",
+  role: "IoT & System Engineer",
+  major: "강남대학교 소프트웨어 · 전자공학 복수전공",
+  layers: {
+    hardwarePrototyping: [
+      "ODROID-H3", "Raspberry Pi", "ESP32", "Arduino",
+      "Zigbee/BLE 온습도", "초음파 · 릴레이 · 모터",
+      "회로 결선 · 납땜 수리", "Fusion 360 · 3D 프린팅"
+    ],
+    iotBridgeEdge: [
+      "Zigbee2MQTT (Sonoff Dongle-E)", "Matter", "MQTT",
+      "Home Assistant", "SmartThings", "Telegram Bot API",
+      "OpenCV", "MediaPipe", "HTTP/REST · SSH"
+    ],
+    systemBackendInfra: [
+      "Linux (Ubuntu CLI · Xpenology NAS)",
+      "Docker / Compose · Portainer",
+      "Reverse Proxy · Netplan · 포트포워딩",
+      "Python (FastAPI) · Gradle · Git",
+      "MySQL · MongoDB"
+    ]
+  },
+  workflow: "Top-Down 환경·제약 설계 → AI Agent 코드 협업 → 회로·하우징 직접 제작",
+  targetRoles: ["IoT R&D", "스마트팩토리 시스템", "FAE"]
+};`;
+---
+
+<Layout title={HOME.TITLE} description={HOME.DESCRIPTION}>
+  <Container>
+    <div class="space-y-6" data-pagefind-ignore>
+      <section
+        class="panel ide-workbench grid grid-cols-1 overflow-hidden lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)]"
+        aria-label="Portfolio Workbench"
+      >
+        <!-- Left Rail: Identity, Hero Positioning, System Terminal & Connect -->
+        <div
+          class="flex min-w-0 flex-col justify-between gap-6 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:border-b-0 lg:border-r xl:p-7"
+        >
+          <div class="space-y-5">
+            <div class="flex items-start gap-3.5">
+              <div
+                class="flex size-14 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-muted)] font-mono text-sm font-bold tracking-tight text-[var(--accent)]"
+                aria-hidden="true"
+              >
+                SMK
+              </div>
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <span class="text-lg font-semibold text-[var(--text-primary)]">
+                    서민기
+                  </span>
+                  <span class="font-mono text-xs text-[var(--text-secondary)]">
+                    Minki Seo
+                  </span>
+                </div>
+                <p class="font-mono text-xs font-medium text-[var(--accent)]">
+                  {SITE.ROLE}
+                </p>
+                <p class="text-xs text-[var(--text-secondary)]">
+                  강남대학교 소프트웨어 · 전자공학 복수전공
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <span
+                class="inline-flex items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-page)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
+              >
+                <span
+                  class="size-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+                  aria-hidden="true"
+                ></span>
+                IoT R&amp;D · 스마트팩토리 시스템 · FAE 구직 중
+              </span>
+            </div>
+
+            <div class="space-y-2.5">
+              <h1
+                class="text-xl font-semibold leading-snug tracking-tight text-[var(--text-primary)] xl:text-2xl"
+              >
+                현실의 다양한 문제들을 해결하는 IoT·시스템 엔지니어 서민기입니다.
+              </h1>
+              <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+                센서·회로·기구 같은 물리 계층부터 리눅스 서버·네트워크 파이프라인까지,
+                현실의 문제를 작동하는 시스템으로 통합합니다.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1 text-xs">
+              <a
+                href="/projects"
+                class="inline-flex min-h-9 items-center rounded-md bg-[var(--accent)] px-3.5 py-1.5 font-medium text-[var(--accent-contrast)] no-underline transition-opacity hover:opacity-90"
+              >
+                Side Projects
+              </a>
+              <a
+                href="/stack"
+                class="inline-flex min-h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface-muted)] px-3.5 py-1.5 font-medium text-[var(--text-primary)] no-underline transition-colors hover:bg-[var(--bg-page)]"
+              >
+                3계층 Stack
+              </a>
+              <a
+                href="/about"
+                class="inline-flex min-h-9 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 font-medium text-[var(--text-secondary)] no-underline transition-colors hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+              >
+                About
+              </a>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div
+              class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-3.5 font-mono text-xs"
+            >
+              <div class="flex items-center gap-2 text-[var(--text-primary)]">
+                <span class="text-[var(--accent)]">$</span>
+                <span>./system-check --layers=3</span>
+              </div>
+              <div class="mt-2 space-y-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                <p>[OK] L1 Hardware : ODROID-H3 · ESP32 · 3D Printing</p>
+                <p>[OK] L2 Bridge   : Zigbee · Matter · MQTT · OpenCV</p>
+                <p>[OK] L3 Infra    : Linux · Docker · Reverse Proxy</p>
+                <p class="pt-1 text-[var(--accent)]">$ npx connect --status=open</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                {
+                  SOCIALS.map((social) => (
+                    <a
+                      href={social.HREF}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex min-h-8 items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-page)] px-2.5 py-1 font-mono text-[var(--text-primary)] no-underline transition-colors hover:bg-[var(--bg-surface-muted)]"
+                    >
+                      <span>{social.NAME}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))
+                }
+                <a
+                  href={`mailto:${SITE.EMAIL}`}
+                  class="inline-flex min-h-8 items-center gap-1.5 rounded border border-[var(--border-hairline)] bg-[var(--bg-page)] px-2.5 py-1 font-mono text-[var(--text-primary)] no-underline transition-colors hover:bg-[var(--bg-surface-muted)]"
+                >
+                  <span>Email</span>
+                </a>
+              </div>
+              <span class="font-mono text-[11px] text-[var(--text-secondary)]">
+                Press <kbd class="rounded border border-[var(--border-hairline)] px-1 py-0.5">/</kbd> to search
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pane: IDE Tabbed Editor Workspace -->
+        <div class="flex min-w-0 flex-col bg-[var(--bg-surface)]">
+          <div
+            class="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-muted)] pr-4"
+          >
+            <div
+              class="ide-tablist"
+              role="tablist"
+              aria-label="Portfolio workspace files"
+            >
+              <button
+                type="button"
+                role="tab"
+                id="tab-projects"
+                class="ide-tab"
+                aria-selected="true"
+                tabindex="0"
+              >
+                <span class="text-[var(--accent)]" aria-hidden="true">#</span>
+                <span>projects.md</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-stack"
+                class="ide-tab"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                <span class="text-[var(--accent)]" aria-hidden="true">TS</span>
+                <span>stack.ts</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-about"
+                class="ide-tab"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                <span class="text-[var(--accent)]" aria-hidden="true">i</span>
+                <span>about.md</span>
+              </button>
+            </div>
+
+            <span
+              class="hidden shrink-0 font-mono text-[11px] text-[var(--text-secondary)] sm:inline"
+            >
+              {allProjects.length} Projects · 3 Layers
+            </span>
+          </div>
+
+          <div class="ide-panels flex-1">
+            <!-- Panel 1: Projects -->
+            <div
+              id="panel-projects"
+              class="ide-panel"
+              role="tabpanel"
+              aria-labelledby="tab-projects"
+            >
+              <div class="ide-panel-body space-y-4 p-5 xl:p-6">
+                <section class="space-y-4">
+                  <div class="flex flex-col justify-between gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-end">
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-2">
+                        <h2 class="text-base font-semibold text-[var(--text-primary)]">
+                          Main Systems
+                        </h2>
+                        <span class="font-mono text-xs text-[var(--accent)]">
+                          ({mainProjects.length})
+                        </span>
+                      </div>
+                      <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+                        하드웨어, 네트워크 인프라, Edge AI 및 서비스 운영을 수직 통합한 대표 프로젝트 · <strong class="font-medium text-[var(--text-primary)]">문제 정의 → 시스템 구조 → 트러블슈팅 → 결과</strong>
+                      </p>
+                    </div>
+                    <a
+                      href="/projects"
+                      class="inline-flex min-h-8 shrink-0 items-center gap-1.5 self-start rounded-md border border-[var(--border-hairline)] bg-[var(--bg-page)] px-3 py-1 font-mono text-xs font-medium text-[var(--text-primary)] no-underline transition-colors hover:bg-[var(--bg-surface-muted)] sm:self-auto"
+                    >
+                      <span>사이드 프로젝트 ({sideProjects.length})</span>
+                      <span aria-hidden="true" class="text-[var(--accent)]">→</span>
+                    </a>
+                  </div>
+                  <ul class="not-prose grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {
+                      mainProjects.map((project, index) => (
+                        <li
+                          class:list={[
+                            "min-w-0",
+                            index === 0 && "md:col-span-2",
+                          ]}
+                        >
+                          <ArrowCard entry={project} />
+                        </li>
+                      ))
+                    }
+                  </ul>
+                </section>
+              </div>
+            </div>
+
+            <!-- Panel 2: Stack (TypeScript IDE View) -->
+            <div
+              id="panel-stack"
+              class="ide-panel"
+              role="tabpanel"
+              aria-labelledby="tab-stack"
+              hidden="until-found"
+            >
+              <div class="ide-panel-body space-y-4 p-5 xl:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-mono text-xs text-[var(--text-secondary)]">
+                    // src/capabilities/layers.ts — 물리 계층부터 인프라까지
+                  </p>
+                  <Link href="/stack">3계층 상세 페이지</Link>
+                </div>
+                <div
+                  class="ide-code overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4"
+                >
+                  <Code
+                    code={stackCode}
+                    lang="ts"
+                    theme="css-variables"
+                    wrap={true}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: About & Awards -->
+            <div
+              id="panel-about"
+              class="ide-panel"
+              role="tabpanel"
+              aria-labelledby="tab-about"
+              hidden="until-found"
+            >
+              <div class="ide-panel-body space-y-5 p-5 xl:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="font-mono text-xs text-[var(--text-secondary)]">
+                    # about.md — Engineering Approach · Experience · Awards
+                  </p>
+                  <Link href="/about">About 전체 보기</Link>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 space-y-2">
+                    <p class="font-mono text-[11px] font-semibold text-[var(--accent)]">
+                      APPROACH · TOP-DOWN
+                    </p>
+                    <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+                      요구사항 설계 + 계층별 격리 검증
+                    </h3>
+                    <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+                      사용 환경과 물리·네트워크 제약 조건을 먼저 설계하고, 소프트웨어 구현은 AI Agent와 협업하되 센서·회로 결선과 3D 프린팅 기구 제작은 직접 완결합니다.
+                    </p>
+                  </div>
+
+                  <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 space-y-2">
+                    <p class="font-mono text-[11px] font-semibold text-[var(--accent)]">
+                      EDUCATION &amp; EXPERIENCE
+                    </p>
+                    <ul class="space-y-2 text-xs text-[var(--text-secondary)]">
+                      <li>
+                        <strong class="block font-medium text-[var(--text-primary)]">
+                          시니어희망연구소 (DL-UP) 서비스 연구개발팀
+                        </strong>
+                        2026.09 ~ 2026.10 · Next.js 평가 통합, MediaPipe PoC, rsync 운영
+                      </li>
+                      <li>
+                        <strong class="block font-medium text-[var(--text-primary)]">
+                          강남대학교 소프트웨어 · 전자공학 복수전공
+                        </strong>
+                        하드웨어 전자회로 + 리눅스 서버 시스템 통합 전공
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 space-y-2">
+                    <p class="font-mono text-[11px] font-semibold text-[var(--accent)]">
+                      AWARDS · RECOGNITION
+                    </p>
+                    <ul class="space-y-2 text-xs text-[var(--text-secondary)]">
+                      <li>
+                        <strong class="font-medium text-[var(--text-primary)]">
+                          강남대학교 교내 해커톤(강냉톤) 우수상 (2025)
+                        </strong>
+                        — AI 공지 요약·추천 iOS 앱{" "}
+                        <a
+                          href="/projects/project-5"
+                          class="text-[var(--accent)] underline underline-offset-4"
+                        >
+                          이걸안봐?
+                        </a>
+                      </li>
+                      <li>
+                        <strong class="font-medium text-[var(--text-primary)]">
+                          전국학생과학발명품경진대회 장려상 (2018)
+                        </strong>
+                        — 무선 음식 잔량 알림 기기 &ldquo;Weighter&rdquo;
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div class="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 space-y-2">
+                    <p class="font-mono text-[11px] font-semibold text-[var(--accent)]">
+                      CRAFT &amp; PLAYGROUND
+                    </p>
+                    <ul class="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                      <li>• Fusion 360 3D 모델링 및 3D 프린팅 하우징 제작</li>
+                      <li>• 센서·릴레이 기초 회로 구성, 납땜 및 하드웨어 수리</li>
+                      <li>• 엣지 디바이스-서버 간 실환경 테스트베드 자작 운영</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </Container>
+</Layout>
+
+<script is:inline>
+  (() => {
+    function setupIdeTabs() {
+      const workbenches = document.querySelectorAll(".ide-workbench");
+      for (const workbench of workbenches) {
+        if (workbench.dataset.tabsBound === "true") continue;
+        workbench.dataset.tabsBound = "true";
+
+        const tablist = workbench.querySelector('[role="tablist"]');
+        const panelsRoot = workbench.querySelector(".ide-panels");
+        if (!tablist || !panelsRoot) continue;
+
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        const panels = Array.from(panelsRoot.querySelectorAll('[role="tabpanel"]'));
+
+        function activateTab(nextTab, shouldFocus = false) {
+          for (const tab of tabs) {
+            const isSelected = tab === nextTab;
+            tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+            tab.tabIndex = isSelected ? 0 : -1;
+          }
+
+          for (const panel of panels) {
+            const matches = panel.getAttribute("aria-labelledby") === nextTab.id;
+            panel.hidden = matches ? false : "until-found";
+          }
+
+          nextTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+          if (shouldFocus) nextTab.focus();
+        }
+
+        tablist.addEventListener("click", (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const tab = target.closest('[role="tab"]');
+          if (tab && tabs.includes(tab)) {
+            activateTab(tab, false);
+          }
+        });
+
+        tablist.addEventListener("keydown", (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const currentTab = target.closest('[role="tab"]');
+          if (!currentTab) return;
+
+          const currentIndex = tabs.indexOf(currentTab);
+          if (currentIndex === -1) return;
+
+          let nextIndex = -1;
+          if (event.key === "ArrowRight") {
+            nextIndex = (currentIndex + 1) % tabs.length;
+          } else if (event.key === "ArrowLeft") {
+            nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+          } else if (event.key === "Home") {
+            nextIndex = 0;
+          } else if (event.key === "End") {
+            nextIndex = tabs.length - 1;
+          } else {
+            return;
+          }
+
+          event.preventDefault();
+          activateTab(tabs[nextIndex], true);
+        });
+
+        panelsRoot.addEventListener("beforematch", (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const matchedPanel = target.closest('[role="tabpanel"]');
+          if (!matchedPanel) return;
+
+          const tabId = matchedPanel.getAttribute("aria-labelledby");
+          const matchingTab = tabId ? document.getElementById(tabId) : null;
+          if (matchingTab && tabs.includes(matchingTab)) {
+            activateTab(matchingTab, false);
+          }
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", setupIdeTabs);
+    document.addEventListener("astro:after-swap", setupIdeTabs);
+    setupIdeTabs();
+  })();
+</script>

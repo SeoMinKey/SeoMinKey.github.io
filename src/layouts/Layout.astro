@@ -1,0 +1,38 @@
+---
+import Head from "@components/Head.astro";
+import Header from "@components/Header.astro";
+import Footer from "@components/Footer.astro";
+import Pagefind from "@components/PageFind.astro";
+import { SITE } from "@consts";
+
+type Props = {
+  title: string;
+  description: string;
+};
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <Head title={`${title} | ${SITE.TITLE}`} description={description} />
+  </head>
+  <body>
+    <noscript>
+      <style>
+        .animate {
+          opacity: 1;
+          transform: none;
+        }
+      </style>
+    </noscript>
+    <a href="#main-content" class="skip-link">본문으로 건너뛰기</a>
+    <Header />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <Pagefind />
+  </body>
+</html>

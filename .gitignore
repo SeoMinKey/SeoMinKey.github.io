@@ -1,0 +1,36 @@
+# build output & generated search index
+dist/
+.astro/
+public/pagefind/
+
+# dependencies
+node_modules/
+
+# logs & temp
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+tmp/
+.tmp/
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# local portfolio drafts & raw image staging
+PORTFOLIO_INPUT.md
+*.local.md
+images/

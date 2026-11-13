@@ -1,0 +1,164 @@
+---
+import Container from "@components/Container.astro";
+import { SITE } from "@consts";
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { href: "/", label: "Home" },
+  { href: "/projects", label: "Side Projects" },
+  { href: "/stack", label: "Stack" },
+  { href: "/about", label: "About" },
+];
+
+function isCurrent(href: string, currentPath: string): boolean {
+  if (href === "/") {
+    return currentPath === "/" || currentPath === "/index.html";
+  }
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header is-wide" id="site-header">
+  <Container>
+    <div class="header-inner" id="header-inner">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-neutral-900 no-underline dark:text-neutral-100"
+      >
+        <span
+          class="inline-block size-2 rounded-full bg-[var(--accent)]"
+          aria-hidden="true"
+        ></span>
+        <span>{SITE.TITLE}</span>
+      </a>
+
+      <div class="header-actions">
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            >
+              <line x1="2.5" y1="4.5" x2="13.5" y2="4.5"></line>
+              <line x1="2.5" y1="8" x2="13.5" y2="8"></line>
+              <line x1="2.5" y1="11.5" x2="13.5" y2="11.5"></line>
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu">
+            {
+              navItems.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class="nav-link"
+                    aria-current={isCurrent(item.href, pathname) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <button
+          id="magnifying-glass"
+          type="button"
+          aria-label="Search site"
+          class="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+        >
+          <svg
+            aria-hidden="true"
+            height="14"
+            viewBox="0 0 16 16"
+            width="14"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M3.5 7C3.5 5.067 5.067 3.5 7 3.5C8.933 3.5 10.5 5.067 10.5 7C10.5 7.88461 10.1718 8.69256 9.63058 9.30876L9.30876 9.63058C8.69256 10.1718 7.88461 10.5 7 10.5C5.067 10.5 3.5 8.933 3.5 7ZM9.96544 11.0261C9.13578 11.6382 8.11014 12 7 12C4.23858 12 2 9.76142 2 7C2 4.23858 4.23858 2 7 2C9.76142 2 12 4.23858 12 7C12 8.11014 11.6382 9.13578 11.0261 9.96544L14.0303 12.9697L14.5607 13.5L13.5 14.5607L12.9697 14.0303L9.96544 11.0261Z"
+            ></path>
+          </svg>
+          <span>Search</span>
+        </button>
+      </div>
+    </div>
+  </Container>
+</header>
+
+<script>
+  let headerResizeObserver: ResizeObserver | null = null;
+  let lastCollapsedWidth = 0;
+
+  function setupResponsiveHeader() {
+    const header = document.getElementById("site-header");
+    const inner = document.getElementById("header-inner");
+    const menu = document.getElementById("site-menu");
+    if (!header || !inner || !menu) return;
+
+    function measure() {
+      if (!header || !inner || !menu) return;
+      const wasWide = header.classList.contains("is-wide");
+      const currentWidth = header.clientWidth;
+
+      if (!wasWide && currentWidth <= lastCollapsedWidth) {
+        return;
+      }
+
+      const wasOpen = menu.matches(":popover-open");
+      header.classList.add("is-measuring");
+      menu.removeAttribute("popover");
+      header.classList.add("is-wide");
+
+      const fits = inner.scrollWidth <= inner.clientWidth;
+
+      if (fits) {
+        header.classList.add("is-wide");
+        menu.removeAttribute("popover");
+        lastCollapsedWidth = 0;
+      } else {
+        header.classList.remove("is-wide");
+        menu.setAttribute("popover", "auto");
+        lastCollapsedWidth = currentWidth;
+        if (wasOpen && typeof menu.showPopover === "function") {
+          try {
+            menu.showPopover();
+          } catch {
+            // Ignore if already open or top-layer state settled
+          }
+        }
+      }
+
+      requestAnimationFrame(() => {
+        header.classList.remove("is-measuring");
+      });
+    }
+
+    headerResizeObserver?.disconnect();
+    headerResizeObserver = new ResizeObserver(() => {
+      measure();
+    });
+    headerResizeObserver.observe(header);
+    headerResizeObserver.observe(menu);
+    measure();
+  }
+
+  document.addEventListener("DOMContentLoaded", setupResponsiveHeader);
+  document.addEventListener("astro:after-swap", setupResponsiveHeader);
+</script>

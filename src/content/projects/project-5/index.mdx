@@ -1,0 +1,161 @@
+---
+title: "이걸안봐? — AI 공지 요약·맞춤 추천 iOS 앱 (강냉톤 우수상)"
+description: "강남대학교 홈페이지 공지사항을 동적 크롤링·OCR·RAG(Faiss)로 요약하고 개인 맞춤형으로 추천해 주는 iOS 앱 (2025.01.10 · 4인 해커톤 우수상)"
+date: "2025-01-10"
+category: "side"
+role: "UX/UI · Figma 프로토타이핑 (4인 · 우수상)"
+stack: ["Figma", "Swift / UIKit", "FastAPI", "LangChain / Faiss", "MongoDB"]
+repoURL: "https://github.com/KangnengThonOilAndStone/NotiFYI_BackEND"
+demoURL: "https://www.figma.com/proto/z8sPt7dF6wFVOFNFA6uz80/%EC%82%AC%EC%9D%B4%EB%93%9C%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EB%93%A4?content-scaling=fixed&kind=proto&node-id=39-9757&page-id=0%3A1&scaling=scale-down&starting-point-node-id=104%3A2837"
+---
+
+import { Image } from "astro:assets";
+import imgLoading from "./01-loading.png";
+import imgHome from "./02-home.png";
+import imgCustom from "./03-custom-recommendation.png";
+import imgDetail from "./04-summary-detail.jpg";
+import imgInApp from "./05-inapp-notice.png";
+import imgChatProto from "./06-chatbot-proto.png";
+import imgChatLive from "./07-chatbot-live.png";
+
+## 1. 프로젝트 개요 및 개발 동기 (Problem)
+
+- **일정 / 규모 / 수상:** `2025.01.10` (24시간 해커톤) · 4인 개발 · **강남대학교 교내 해커톤(`강냉톤`) 우수상**
+- **모두가 보기 좋은 공지사항 어플 `이걸안봐?`:**
+  - 학교 홈페이지 공지사항은 글과 포스터(이미지) 형태가 뒤섞여 있어 가독성이 떨어지고 일관된 형식이 없습니다.
+  - 날짜·장소 같은 핵심 정보만 빠르게 파악하기 어렵고, 새 공지를 놓치지 않으려면 수시로 게시판을 확인해야 하는 일상 속 불편함에서 출발했습니다.
+- **내 역할 (`UX/UI · Figma`):**
+  - 백엔드 개발자로 지원했으나 팀 구성상 **UX/UI 설계 및 Figma 프로토타이핑**을 전담했습니다.
+  - 24시간 해커톤 제약 안에서 개발 팀원이 실제로 구현 가능한 기능 볼륨을 조율하고, 사용자 중심의 화면 흐름을 설계하며 협업 방향을 체득했습니다.
+
+---
+
+## 2. 화면 구성 & 사용자 흐름 (Flow)
+
+<div class="not-prose my-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="flex items-center justify-center bg-white p-2">
+      <Image src={imgLoading} alt="이걸안봐 앱 로딩 스플래시 화면" class="h-auto w-full rounded border border-neutral-200 object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">01. 스플래시 · 로딩</strong>
+      앱 초기 진입 및 브랜딩 화면
+    </figcaption>
+  </figure>
+
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="flex items-center justify-center bg-white p-2">
+      <Image src={imgHome} alt="메인 홈 화면과 AI 한 줄 요약 카드 리스트" class="h-auto w-full rounded border border-neutral-200 object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">02. 메인 홈 화면</strong>
+      카테고리 필터 및 AI 한 줄 요약
+    </figcaption>
+  </figure>
+
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="flex items-center justify-center bg-white p-2">
+      <Image src={imgCustom} alt="관심사 키워드 기반 AI 맞춤형 공지 추천 카드" class="h-auto w-full rounded border border-neutral-200 object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">03. 맞춤형 공지 추천</strong>
+      학과·재학 여부·키워드 기반 추천
+    </figcaption>
+  </figure>
+
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="flex items-center justify-center bg-white p-2">
+      <Image src={imgDetail} alt="AI가 제목·참여대상·운영기간·요약 내용을 구조화한 상세 화면" class="h-auto w-full rounded border border-neutral-200 object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">04. 공지 AI 요약 상세</strong>
+      대상·기간·일정 구조화 및 원문 바로가기
+    </figcaption>
+  </figure>
+
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="flex items-center justify-center bg-white p-2">
+      <Image src={imgInApp} alt="요약 상세 화면에서 바로가기 선택 시 인앱 브라우저로 열린 원본 학교 공지사항" class="h-auto w-full rounded border border-neutral-200 object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">05. 원본 공지 (인앱 브라우저)</strong>
+      요약 화면에서 바로가기 클릭 시 열림
+    </figcaption>
+  </figure>
+
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="flex items-center justify-center bg-white p-2">
+      <Image src={imgChatProto} alt="조건별 장학금 및 대회를 추천해 주는 AI 챗봇 프로토타입" class="h-auto w-full rounded border border-neutral-200 object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">06. AI 챗봇 (프로토타입)</strong>
+      대화형 조건 검색 및 링크 연결
+    </figcaption>
+  </figure>
+
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="flex items-center justify-center bg-white p-2">
+      <Image src={imgChatLive} alt="실제 iOS 앱에서 구현된 장학금 추천 RAG 챗봇 실행 화면" class="h-auto w-full rounded border border-neutral-200 object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">07. 실제 iOS 챗봇 구현</strong>
+      Faiss + RAG 기반 실제 공지 링크 반환
+    </figcaption>
+  </figure>
+</div>
+
+---
+
+## 3. 문제 해결 방안 및 시스템 구성
+
+- **공지사항 동적 크롤링:** 공식 API가 없는 학교 홈페이지 HTML 구조를 분석해 동적 크롤링 파이프라인을 구축했습니다.
+- **이미지(OCR) → 텍스트 자동 요약:** 포스터 이미지로만 올라오는 공지는 `ChatGPT API` OCR로 텍스트를 추출한 뒤 제목·기간·핵심 내용으로 정리하고, 원문 확인이 필요할 때는 **요약 상세 화면의 바로가기를 통해 인앱 브라우저로 원본 공지를 바로 열람**할 수 있게 설계했습니다.
+- **개인 맞춤형 추천 & RAG 챗봇:** 크롤링·정제한 데이터를 `Faiss(Vector DB)` 에 임베딩해 사용자 관심 키워드 기반 시맨틱 서치 및 `LangChain` RAG 대화형 추천을 제공했습니다.
+- **기술 스택:**
+  - **Frontend:** `Swift`, `UIKit`, `React Native`(WebView)
+  - **Backend & AI:** `Python`, `FastAPI`, `LangChain`, `Faiss`, `ChatGPT API`
+  - **Database & Collaboration:** `MongoDB`, `Figma`, `Git / GitHub`
+
+---
+
+## 4. 해커톤 트러블슈팅 (5건)
+
+1. **URL 난수(해시) 암호화 문제:** 게시판 URL이 `encMenuSeq`, `encMenuBoardSeq` 해시 형태로 감춰져 있어, `<a>` 태그의 `data-params` 속성을 파싱해 실제 공지사항 원본 링크를 재구성했습니다.
+2. **이미지 단일 공지 처리:** 본문 텍스트 없이 포스터 이미지 1장으로만 올라오는 공지는 크롤러만으로 내용 파악이 불가능해 GPT OCR 변환 후 요약 단계로 연결했습니다.
+3. **개인 추천 알고리즘 설계:** 제한된 시간 내 추천 모델 구축을 위해 `Faiss` Vector DB 임베딩 및 시맨틱 서치를 결합한 RAG 구조로 빠르게 해결했습니다.
+4. **FastAPI & Ncloud Docker 배포 지연:** 포트·의존성·권한 문제로 클라우드 배포가 지연되자, 시연 데드라인에 맞춰 로컬 `Uvicorn` 서버 환경으로 신속 전환해 데모 시연을 완주했습니다.
+5. **iOS Carousel View(`UIKit`) 구현 난항:** `UICollectionView` 캐러셀 구현이 난항을 겪자 우선순위를 재조정해 UI를 간소화하고 핵심 AI 요약·추천·챗봇 기능 완성에 집중했습니다.
+
+---
+
+## 5. 인터랙티브 Figma 프로토타입 & 관련 저장소
+
+- **GitHub (Backend):** [KangnengThonOilAndStone/NotiFYI_BackEND](https://github.com/KangnengThonOilAndStone/NotiFYI_BackEND)
+- **GitHub (WebView):** [KangnengThonOilAndStone/NotiFYI_Web](https://github.com/KangnengThonOilAndStone/NotiFYI_Web)
+- **GitHub (iOS):** [KangnengThonOilAndStone/NotiFYI_iOS](https://github.com/KangnengThonOilAndStone/NotiFYI_iOS)
+- **Figma Design:** [강냉톤 작업 파일 보기](https://www.figma.com/design/z8sPt7dF6wFVOFNFA6uz80/%EA%B0%95%EB%83%89%ED%86%A4?node-id=0-1&t=SYNGAwuovLXKX6h9-1)
+
+<div class="not-prose panel my-5 overflow-hidden">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-muted)] px-4 py-2.5">
+    <span class="font-mono text-xs font-medium text-[var(--text-secondary)]">
+      FIGMA INTERACTIVE PROTOTYPE · 이걸안봐? (iOS)
+    </span>
+    <a
+      href="https://www.figma.com/proto/z8sPt7dF6wFVOFNFA6uz80/%EC%82%AC%EC%9D%B4%EB%93%9C%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EB%93%A4?content-scaling=fixed&kind=proto&node-id=39-9757&page-id=0%3A1&scaling=scale-down&starting-point-node-id=104%3A2837"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="font-mono text-xs font-medium text-[var(--accent)] underline underline-offset-4 hover:opacity-80"
+    >
+      Figma에서 크게 보기 ↗
+    </a>
+  </div>
+  <div class="aspect-video w-full bg-[var(--bg-surface)]">
+    <iframe
+      title="이걸안봐? iOS 앱 Figma 프로토타입"
+      class="h-full w-full border-0"
+      src="https://embed.figma.com/proto/z8sPt7dF6wFVOFNFA6uz80/%EC%82%AC%EC%9D%B4%EB%93%9C%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%EB%93%A4?node-id=39-9757&page-id=0%3A1&scaling=scale-down&starting-point-node-id=104%3A2837&content-scaling=fixed&kind=proto&embed-host=share"
+      loading="lazy"
+      allowfullscreen
+    ></iframe>
+  </div>
+</div>

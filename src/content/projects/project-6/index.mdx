@@ -1,0 +1,105 @@
+---
+title: "언블리버블 (Bubble Pop Game) — Pygame 육각형 버블 슈터 & 맵 에디터"
+description: "Python · Pygame 기반 육각형 그리드(HexGrid) DFS 매칭, 3종 아이템, Scene/Factory 구조 및 실시간 CSV 맵 에디터를 구현한 4인 팀 게임 프로젝트"
+date: "2025-12-08"
+category: "side"
+role: "PM · 게임 로직 · 맵 에디터 · UI 구현 (4인 팀)"
+stack: ["Python", "Pygame", "HexGrid / DFS", "Scene / Factory", "CSV Map Editor"]
+repoURL: "https://github.com/SeoMinKey/bubble-pop-game"
+---
+
+import { Image } from "astro:assets";
+import imgMenu from "./01-menu.png";
+import imgGameplay from "./02-gameplay.png";
+import imgEditor from "./03-map-editor.png";
+
+## 1. 프로젝트 개요 및 역할
+
+- **프로젝트명 / 팀:** `언블리버블 (Bubble Pop · K-Univ. Edition)` — Team 언빌리버블 (4인 협업)
+- **개발 환경:** `Python 3.11+` · `Pygame 2.5.2`
+- **내 역할 (`PM · 서브 개발 · UI 세팅`):**
+  - **기획 / PM:** MVP 스펙 설정, 일정·진행 주도, 에셋 제작 및 강남대학교 테마(`K-Univ. Edition`) 커스터마이징
+  - **개발 (`game.py` · `map_editor.py`):** 게임 핵심 로직 보조 구현, **실시간 맵 에디터(`MapEditor`)**, 버튼/아이템 UI 및 해상도 대응 `SCALE` 대지 세팅
+
+---
+
+## 2. 실행 화면 (Menu · Gameplay · Map Editor)
+
+<div class="not-prose my-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="bg-[var(--bg-page)] p-2">
+      <Image src={imgMenu} alt="언블리버블 메인 메뉴 화면 (start, map editor, exit)" class="h-auto w-full rounded border border-[var(--border-hairline)] object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">01. 메인 메뉴 (MenuScene)</strong>
+      키보드(↑/↓/Space) 기반 씬 전환 진입
+    </figcaption>
+  </figure>
+
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="bg-[var(--bg-page)] p-2">
+      <Image src={imgGameplay} alt="강남대학교 배경과 마스코트, 장애물 버블 및 우측 3종 아이템 UI가 적용된 게임 플레이 화면" class="h-auto w-full rounded border border-[var(--border-hairline)] object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">02. 게임 플레이 (GameScene)</strong>
+      육각형 그리드 · 장애물(N) · 우측 3종 아이템
+    </figcaption>
+  </figure>
+
+  <figure class="panel flex flex-col overflow-hidden">
+    <div class="bg-[var(--bg-page)] p-2">
+      <Image src={imgEditor} alt="5종 버블 팔레트와 스테이지 CSV 저장·생성·삭제를 지원하는 맵 에디터 화면" class="h-auto w-full rounded border border-[var(--border-hairline)] object-contain" />
+    </div>
+    <figcaption class="border-t border-[var(--border-hairline)] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <strong class="block font-medium text-[var(--text-primary)]">03. 통합 맵 에디터 (EditorScene)</strong>
+      5종 블록 실시간 배치 &amp; CSV 스테이지 관리
+    </figcaption>
+  </figure>
+</div>
+
+---
+
+## 3. 핵심 아키텍처 및 구현 기능
+
+### 3.1 육각형 격자(`HexGrid`) & 6방향 DFS 탐색 ([`src/game.py`](https://github.com/SeoMinKey/bubble-pop-game/blob/main/src/game.py))
+- **홀·짝 행 오프셋 좌표계:** 홀수 행(`r % 2 == 1`)에 반 셀(`cell // 2`) 가로 오프셋을 적용하고, 발사체 충돌 지점에서 가장 가까운 빈 이웃 셀을 찾는 `nearest_grid_to_point()` 로 정밀 스냅을 구현했습니다.
+- **DFS 매칭 & 연쇄 부유 제거:**
+  - `dfs_same_color()`: 6방향 이웃을 탐색해 같은 색 버블 3개 이상 연결 시 일괄 제거합니다.
+  - `flood_from_top()` → `remove_hanging()`: 매칭 후 천장(0행)과 연결되지 않은 공중 부유 버블을 판별해 추가 낙하 제거합니다.
+- **난이도 압박 루프:** 발사 4발(`LAUNCH_COOLDOWN = 4`)마다 `drop_wall()` 이 버블 전체를 한 줄씩 내려 게임오버 라인을 압박하며, 벽돌(장애물 `N`)과 7개 CSV 스테이지를 순차 진행합니다.
+
+### 3.2 Scene / Factory 패턴 & 통합 맵 에디터 ([`src/map_editor.py`](https://github.com/SeoMinKey/bubble-pop-game/blob/main/src/map_editor.py))
+- **모듈화된 씬 전환:** `SceneManager` 와 `scene_factory` 로 `menu` · `game` · `editor` 씬의 생성과 라이프사이클을 분리해, 메뉴에서 게임과 맵 에디터를 매끄럽게 오갈 수 있도록 구성했습니다.
+- **CSV 기반 실시간 맵 에디터:**
+  - `R / Y / B / G`(4색 버블), `N`(장애물), `ERASE` 팔레트를 마우스 클릭/드래그로 육각형 슬롯에 실시간 배치합니다.
+  - `assets/map_data/stage{n}.csv` 파일의 생성(`NEW`), 불러오기, 저장(`SAVE`), 삭제(`DELETE`)를 지원해 비개발자 팀원도 스테이지를 직접 제작할 수 있게 했습니다.
+
+### 3.3 3종 아이템 시스템 & 해상도 독립 `SCALE` 레이아웃
+- **아이템 3종 (`1·2·3` 키보드 / 마우스 버튼 클릭 모두 지원):**
+  - `SWAP`: 현재 장전된 버블과 `NEXT` 버블 교환
+  - `RAISE`: 내려온 벽(`wall_offset`)을 한 줄 위로 복구해 여유 공간 확보
+  - `RAINBOW`: 현재 맵에 가장 많이 남아 있는 최적 색상으로 버블 변환
+- **해상도 자동 스케일링 (`src/config.py`):** 기준 해상도(`1920×1080`) 대비 현재 화면 크기 비율 `SCALE = min(SCREEN_WIDTH / 1920, SCREEN_HEIGHT / 1080)` 를 계산해 셀 크기, 버블 반경, 발사 속도, UI 버튼, 캐릭터 스프라이트를 일괄 비례 조정했습니다.
+
+---
+
+## 4. 프로젝트 구조 & 레포지토리
+
+```text
+bubble-pop-game/
+├── src/
+│   ├── main.py                # 엔트리 포인트 (SceneManager 구동)
+│   ├── scene_manager.py       # Scene 전환 루프 관리
+│   ├── scene_factory.py       # menu / game / editor 씬 팩토리
+│   ├── game.py                # HexGrid, DFS 매칭, 벽 반사, 아이템 UI
+│   ├── map_editor.py          # 실시간 CSV 맵 에디터
+│   ├── obstacle.py            # 파괴 불가 장애물(N) 오브젝트
+│   ├── config.py              # 16:9 화면 크기 및 SCALE 전역 비율 계산
+│   └── asset_paths.py         # 이미지·사운드·폰트 경로 중앙 관리
+└── assets/
+    ├── images/                # 버블, 아이템, 배경, 마스코트 스프라이트
+    ├── sounds/                # BGM 및 Pop/Tap 효과음
+    └── map_data/              # stage1.csv ~ stage7.csv 스테이지 데이터
+```
+
+- **GitHub Repository:** [SeoMinKey/bubble-pop-game](https://github.com/SeoMinKey/bubble-pop-game)

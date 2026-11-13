@@ -1,0 +1,161 @@
+---
+import Search from "astro-pagefind/components/Search.astro";
+---
+
+<aside data-pagefind-ignore>
+  <dialog
+    id="search-dialog"
+    closedby="any"
+    aria-labelledby="search-dialog-title"
+    class="search-dialog m-auto w-[min(92dvw,40rem)] max-h-[82dvh] rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0 text-[var(--text-primary)] shadow-xl"
+  >
+    <div class="flex flex-col gap-3 p-4">
+      <div class="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-2.5">
+        <h2 id="search-dialog-title" class="font-mono text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+          Site Search
+        </h2>
+        <form method="dialog">
+          <button
+            type="submit"
+            aria-label="검색창 닫기"
+            class="inline-flex min-h-8 items-center rounded border border-[var(--border-hairline)] bg-[var(--bg-surface-muted)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            Esc / 닫기
+          </button>
+        </form>
+      </div>
+
+      <div id="search" class="min-h-24">
+        <Search
+          className="pagefind-ui"
+          searchboxOptions={{
+            showImages: false,
+            placeholder: "프로젝트, 스택, 트러블슈팅 검색...",
+          }}
+        />
+      </div>
+    </div>
+  </dialog>
+</aside>
+
+<script is:inline>
+  (() => {
+    if (window.__seominkeySearchBound) return;
+    window.__seominkeySearchBound = true;
+
+    function getDialog() {
+      return document.getElementById("search-dialog");
+    }
+
+    function openSearchDialog() {
+      const dialog = getDialog();
+      if (!dialog || dialog.open) return;
+      dialog.showModal();
+      requestAnimationFrame(() => {
+        const input = dialog.querySelector("input");
+        input?.focus();
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      if (target.closest("#magnifying-glass")) {
+        event.preventDefault();
+        openSearchDialog();
+        return;
+      }
+
+      const dialog = getDialog();
+      if (dialog?.open && target.closest("#search a")) {
+        dialog.close();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const activeTag = document.activeElement?.tagName ?? "";
+      const isTyping =
+        ["INPUT", "TEXTAREA", "SELECT"].includes(activeTag) ||
+        document.activeElement?.isContentEditable;
+
+      if (event.key === "/" && !isTyping) {
+        event.preventDefault();
+        openSearchDialog();
+      } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        const dialog = getDialog();
+        if (dialog?.open) {
+          dialog.close();
+        } else {
+          openSearchDialog();
+        }
+      }
+    });
+
+    function bindLightDismissFallback() {
+      const dialog = getDialog();
+      if (!dialog || dialog.dataset.dismissBound === "true") return;
+      dialog.dataset.dismissBound = "true";
+
+      dialog.addEventListener("close", () => {
+        const input = dialog.querySelector("input");
+        if (input) input.value = "";
+      });
+
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        let pressedOutside = false;
+        const isOutside = (e) => {
+          const r = dialog.getBoundingClientRect();
+          return (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          );
+        };
+        dialog.addEventListener("pointerdown", (e) => {
+          pressedOutside = isOutside(e);
+        });
+        dialog.addEventListener("pointerup", (e) => {
+          if (pressedOutside && isOutside(e)) dialog.close();
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", bindLightDismissFallback);
+    document.addEventListener("astro:after-swap", bindLightDismissFallback);
+    bindLightDismissFallback();
+  })();
+</script>
+
+<style is:global>
+  :root {
+    --pf-font: var(--font-sans);
+    --pf-text: var(--text-primary);
+    --pf-text-secondary: var(--text-secondary);
+    --pf-text-muted: var(--text-secondary);
+    --pf-background: var(--bg-surface);
+    --pf-border: var(--border-hairline);
+    --pf-border-focus: var(--accent);
+    --pf-hover: var(--bg-surface-muted);
+    --pf-mark: var(--accent);
+    --pf-outline-focus: var(--accent);
+    --pf-searchbox-max-width: 100%;
+  }
+
+  dialog.search-dialog:not([open]) {
+    display: none;
+  }
+
+  dialog.search-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.search-dialog::backdrop {
+    background-color: rgba(13, 17, 23, 0.56);
+    backdrop-filter: blur(3px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+</style>

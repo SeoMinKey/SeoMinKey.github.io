@@ -1,0 +1,151 @@
+---
+import Layout from "@layouts/Layout.astro";
+import Container from "@components/Container.astro";
+import Link from "@components/Link.astro";
+import { ABOUT, SITE, SOCIALS } from "@consts";
+---
+
+<Layout title={ABOUT.TITLE} description={ABOUT.DESCRIPTION}>
+  <Container>
+    <div class="space-y-10" data-pagefind-ignore>
+      <header class="animate space-y-3 border-b border-[var(--border-hairline)] pb-6">
+        <h1 class="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+          About
+        </h1>
+        <p class="max-w-[72ch] text-base leading-relaxed text-[var(--text-secondary)]">
+          도구(특정 언어·프레임워크) 자체보다 <strong class="font-medium text-[var(--text-primary)]">현실의 문제를 정의하고 작동하는 시스템으로 해결하는 과정</strong>에 집중하는 엔지니어 서민기입니다.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section class="animate space-y-4 lg:col-span-5">
+          <h2 class="text-lg font-semibold text-[var(--text-primary)]">
+            Engineering Approach
+          </h2>
+          <div class="panel space-y-3 p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p>
+              먼저 사용 환경, 구현 목적, 물리·네트워크 제약 조건을 기준으로 시스템 요구사항을 명확히 설계하는 Top-Down 접근을 취합니다.
+            </p>
+            <p>
+              소프트웨어 구현은 AI Agent와 협업해 속도를 높이되, 문제가 어느 계층(하드웨어·프로토콜·OS·애플리케이션)에서 발생했는지 격리해 검증하고 회로·기구 제작까지 스스로 완결 짓는 실용적 엔지니어링을 지향합니다.
+            </p>
+          </div>
+        </section>
+
+        <section class="animate space-y-4 lg:col-span-7">
+          <h2 class="text-lg font-semibold text-[var(--text-primary)]">
+            Background
+          </h2>
+          <ul class="not-prose space-y-3 text-sm">
+            <li class="panel flex flex-col justify-between gap-1.5 p-4 sm:flex-row sm:items-center">
+              <div>
+                <p class="font-medium text-[var(--text-primary)]">
+                  강남대학교 소프트웨어 · 전자공학 복수전공
+                </p>
+                <p class="text-xs text-[var(--text-secondary)]">
+                  하드웨어·전자회로와 소프트웨어·리눅스 시스템 통합 전공
+                </p>
+              </div>
+              <span class="shrink-0 font-mono text-xs text-[var(--text-secondary)]">
+                Education
+              </span>
+            </li>
+            <li class="panel flex flex-col justify-between gap-1.5 p-4 sm:flex-row sm:items-center">
+              <div>
+                <p class="font-medium text-[var(--text-primary)]">
+                  시니어희망연구소 (DL-UP) 서비스 연구개발팀
+                </p>
+                <p class="text-xs text-[var(--text-secondary)]">
+                  2026.09 ~ 2026.10 · Next.js 보이스피싱 대응 평가 통합, MediaPipe PoC 연동 및 rsync 배포 운영
+                </p>
+              </div>
+              <span class="shrink-0 font-mono text-xs text-[var(--text-secondary)]">
+                Experience
+              </span>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="animate space-y-4">
+        <h2 class="text-lg font-semibold text-[var(--text-primary)]">
+          Awards &amp; Recognition
+        </h2>
+        <ul class="not-prose grid grid-cols-1 gap-4 md:grid-cols-2">
+          <li class="panel flex flex-col justify-between gap-2 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-medium text-[var(--text-primary)]">
+                강남대학교 교내 해커톤 (강냉톤) · 우수상
+              </p>
+              <span class="font-mono text-xs text-[var(--accent)]">2025</span>
+            </div>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              강남대학교 홈페이지 공지사항 정보를 손쉽고 편리하게 확인할 수 있도록, AI 기반 공지사항 요약과 개인 맞춤형 공지 추천 기능을 제공하는 iOS 어플리케이션(<a href="/projects/project-5" class="text-[var(--accent)] underline underline-offset-4">이걸안봐?</a>) 개발
+            </p>
+          </li>
+          <li class="panel flex flex-col justify-between gap-2 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-medium text-[var(--text-primary)]">
+                전국학생과학발명품경진대회 · 장려상
+              </p>
+              <span class="font-mono text-xs text-[var(--accent)]">2018</span>
+            </div>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              뷔페에서 남은 음식의 여부를 알기 어렵다는 점에서 착안해, 무선으로 주방에 음식 잔량 여부를 알려주는 하드웨어 기기 &ldquo;Weighter&rdquo; 개발
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="animate space-y-4 border-t border-[var(--border-hairline)] pt-8">
+        <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+          <h2 class="text-lg font-semibold text-[var(--text-primary)]">
+            Craft &amp; Playground
+          </h2>
+          <p class="text-xs text-[var(--text-secondary)]">
+            직접 손으로 만들고 다루는 물리·창작 작업들입니다. 시제품 기구 설계와 하드웨어 수리 감각으로 이어지는 기반입니다.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div class="panel space-y-1.5 p-5">
+            <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+              3D Modeling &amp; Printing
+            </h3>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Fusion 360 3D 모델링 및 3D 프린팅 기반 하우징·기구 제작
+            </p>
+          </div>
+          <div class="panel space-y-1.5 p-5">
+            <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+              Soldering &amp; Simple Circuits
+            </h3>
+            <p class="text-xs leading-relaxed text-[var(--text-secondary)]">
+              센서·액추에이터 기초 회로 구성, 납땜 및 하드웨어 수리
+            </p>
+          </div>
+          <div class="panel flex flex-col justify-between gap-3 p-5">
+            <div class="space-y-1">
+              <h3 class="text-sm font-semibold text-[var(--text-primary)]">
+                Connect
+              </h3>
+              <p class="text-xs text-[var(--text-secondary)]">
+                IoT R&amp;D · 스마트팩토리 시스템 · FAE 관련 협업 및 채용 문의
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              {
+                SOCIALS.map((social) => (
+                  <Link href={social.HREF} external>
+                    {social.NAME}
+                  </Link>
+                ))
+              }
+              <span aria-hidden="true" class="text-[var(--text-secondary)]">/</span>
+              <Link href={`mailto:${SITE.EMAIL}`}>{SITE.EMAIL}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </Container>
+</Layout>
