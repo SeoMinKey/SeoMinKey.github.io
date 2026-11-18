@@ -4,6 +4,7 @@ import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
+import PullCord from "@components/PullCord.astro";
 import { SITE, HOME, SOCIALS } from "@consts";
 import { getCollection } from "astro:content";
 
@@ -74,29 +75,32 @@ const seominkey: EngineerProfile = {
           class="flex min-w-0 flex-col justify-between gap-6 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:border-b-0 lg:border-r xl:p-7"
         >
           <div class="space-y-5">
-            <div class="flex items-start gap-3.5">
-              <div
-                class="flex size-14 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-muted)] font-mono text-sm font-bold tracking-tight text-[var(--accent)]"
-                aria-hidden="true"
-              >
-                SMK
-              </div>
-              <div class="min-w-0 space-y-1">
-                <div class="flex flex-wrap items-baseline gap-2">
-                  <span class="text-lg font-semibold text-[var(--text-primary)]">
-                    서민기
-                  </span>
-                  <span class="font-mono text-xs text-[var(--text-secondary)]">
-                    Minki Seo
-                  </span>
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex min-w-0 items-start gap-3">
+                <div
+                  class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-muted)] font-mono text-xs font-bold tracking-tight text-[var(--accent)] xl:size-14 xl:text-sm"
+                  aria-hidden="true"
+                >
+                  SMK
                 </div>
-                <p class="font-mono text-xs font-medium text-[var(--accent)]">
-                  {SITE.ROLE}
-                </p>
-                <p class="text-xs text-[var(--text-secondary)]">
-                  강남대학교 소프트웨어 · 전자공학 복수전공
-                </p>
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-baseline gap-2">
+                    <span class="text-lg font-semibold text-[var(--text-primary)]">
+                      서민기
+                    </span>
+                    <span class="font-mono text-xs text-[var(--text-secondary)]">
+                      Minki Seo
+                    </span>
+                  </div>
+                  <p class="font-mono text-xs font-medium text-[var(--accent)]">
+                    {SITE.ROLE}
+                  </p>
+                  <p class="text-xs text-[var(--text-secondary)]">
+                    강남대학교 소프트웨어 · 전자공학 복수전공
+                  </p>
+                </div>
               </div>
+              <PullCord />
             </div>
 
             <div>

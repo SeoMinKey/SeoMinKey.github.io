@@ -1,0 +1,611 @@
+---
+// Pull Cord animated theme switch component
+// Adapted from designbookmark.com/motion#db-pull-cord with original spring physics
+---
+
+<div
+  class="pull-cord-scene relative h-[126px] w-[88px] shrink-0 overflow-hidden rounded-xl border border-[var(--border-hairline)] select-none xl:h-[134px] xl:w-[98px]"
+  id="pull-cord-scene"
+  data-pull-cord
+>
+  <!-- Dark room base -->
+  <div class="pc-room pc-room--dark" aria-hidden="true"></div>
+  <!-- Light room clipped to circular flood around bulb -->
+  <div class="pc-room pc-room--light" id="pull-cord-lit" aria-hidden="true"></div>
+
+  <!-- Subtle IoT status badge -->
+  <span
+    class="pc-status pointer-events-none absolute bottom-1.5 left-2 z-10 font-mono text-[9px] tracking-wider uppercase"
+    id="pull-cord-status"
+    aria-hidden="true"
+  >
+    DARK
+  </span>
+
+  <!-- Interactive grab handle following the cord bead -->
+  <button
+    type="button"
+    class="pc-grab"
+    id="pull-cord-grab"
+    role="switch"
+    aria-checked="false"
+    aria-label="조명 줄 당겨서 라이트/다크 테마 전환"
+    title="줄을 아래로 당기거나 클릭해 테마 전환"
+  ></button>
+</div>
+
+<style>
+  .pull-cord-scene {
+    background: #0d1117;
+  }
+
+  .pc-room {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .pc-room--dark {
+    background: #0d1117;
+    color: #8b949e;
+  }
+
+  .pc-room--light {
+    background: #eef2f6;
+    color: #57606a;
+    will-change: clip-path;
+  }
+
+  .pc-room :global(.pc-lamp) {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .pc-room :global(.pc-head) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+  }
+
+  .pc-room :global(.pc-cap) {
+    position: absolute;
+    left: -5px;
+    top: -6px;
+    width: 10px;
+    height: 8px;
+    border-radius: 3px 3px 0 0;
+    background: #6e7681;
+  }
+
+  .pc-room :global(.pc-shade) {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 44px;
+    height: 24px;
+    border-radius: 22px 22px 5px 5px / 20px 20px 5px 5px;
+    background: #1c222b;
+  }
+
+  .pc-room--light :global(.pc-shade) {
+    background: #d0d7de;
+  }
+
+  .pc-room :global(.pc-bulb) {
+    position: absolute;
+    left: -8px;
+    top: 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #30363d;
+    will-change: transform;
+  }
+
+  .pc-room--light :global(.pc-bulb) {
+    background: #ffd23f;
+  }
+
+  .pc-room :global(.pc-rope) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .pc-room :global(.pc-rope path) {
+    fill: none;
+    stroke: #6e7681;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pc-room--light :global(.pc-rope path) {
+    stroke: #8c959f;
+  }
+
+  .pc-room :global(.pc-bead) {
+    position: absolute;
+    left: -5px;
+    top: -2px;
+    width: 10px;
+    height: 18px;
+    border-radius: 999px;
+    background: #2dd4bf;
+    transform-origin: 5px 2px;
+    will-change: transform;
+  }
+
+  .pc-room--light :global(.pc-bead) {
+    background: #0f766e;
+  }
+
+  .pc-status {
+    color: #8b949e;
+    transition: color 0.15s ease;
+  }
+
+  :global(html:not(.dark)) .pc-status {
+    color: #57606a;
+  }
+
+  .pc-grab {
+    position: absolute;
+    left: -22px;
+    top: -12px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 20;
+  }
+
+  .pc-grab.is-held {
+    cursor: grabbing;
+  }
+
+  .pc-grab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+</style>
+
+<script>
+  (() => {
+    const scene = document.getElementById("pull-cord-scene");
+    const lit = document.getElementById("pull-cord-lit");
+    const grab = document.getElementById("pull-cord-grab");
+    const statusEl = document.getElementById("pull-cord-status");
+    if (!scene || !lit || !grab || scene.dataset.initialized === "true") return;
+    scene.dataset.initialized = "true";
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const S = (x: number, k = 400, c = 30) => ({ x, v: 0, t: x, k, c });
+    const tune = (s: ReturnType<typeof S>, k: number, c: number) => {
+      s.k = k;
+      s.c = reduce ? 2 * Math.sqrt(k) : c;
+    };
+    const step = (s: ReturnType<typeof S>, dt: number) => {
+      const a = -s.k * (s.x - s.t) - s.c * s.v;
+      s.v += a * dt;
+      s.x += s.v * dt;
+    };
+    const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+    interface SimTimer {
+      t: number;
+      fn: () => void;
+    }
+    const timers: SimTimer[] = [];
+    const after = (sec: number, fn: () => void) => {
+      timers.push({ t: sec, fn });
+    };
+
+    // Scaled geometry so resting bead sits comfortably around y=76px inside 126px+ box
+    const WIRE = 20;
+    const SHADE = 24;
+    const AX = 14;
+    const AY = SHADE - 2;
+    const N = 8;
+    const SEG = 4.2;
+    const L = N * SEG;
+    const CLICK = 8;
+    const MAXS = 20;
+
+    const ROOM_HTML =
+      '<svg class="pc-rope"><path/></svg>' +
+      '<div class="pc-lamp"><div class="pc-head"><i class="pc-bulb"></i><i class="pc-shade"></i><i class="pc-cap"></i></div></div>' +
+      '<svg class="pc-rope"><path/></svg><i class="pc-bead"></i>';
+
+    const rooms = [...scene.querySelectorAll(".pc-room")].map((r) => {
+      r.innerHTML = ROOM_HTML;
+      const q = <T extends Element>(sel: string) => r.querySelector(sel) as T;
+      return {
+        lamp: q<HTMLElement>(".pc-lamp"),
+        wire: q<SVGPathElement>(".pc-rope path"),
+        head: q<HTMLElement>(".pc-head"),
+        bulb: q<HTMLElement>(".pc-bulb"),
+        path: q<SVGPathElement>(".pc-rope + .pc-lamp ~ .pc-rope path"),
+        bead: q<HTMLElement>(".pc-bead"),
+      };
+    });
+
+    // Exact spring stiffness & damping values from tokens.css / cord.js
+    const TH = S(0, 46, 3);
+    const TUG = S(0, 300, 13);
+    const R = S(0, 120, 21);
+    const BP = S(1, 420, 13);
+    tune(TH, 46, 3);
+    tune(TUG, 300, 13);
+    tune(R, 120, 21);
+    tune(BP, 420, 13);
+
+    const HX = S(0, 210, 22);
+    const HY = S(0, 210, 22);
+    tune(HX, 210, 22);
+    tune(HY, 210, 22);
+
+    const K = S(1, 300, 17);
+    tune(K, 300, 17);
+
+    const isPageLight = () => !document.documentElement.classList.contains("dark");
+
+    let on = isPageLight();
+    let armed = true;
+    let held: {
+      id: number;
+      x: number;
+      y: number;
+      ox: number;
+      oy: number;
+      moved: number;
+      sx: number;
+      sy: number;
+      flipped: boolean;
+    } | null = null;
+    let ghost = false;
+    let stretch = 0;
+    let lean = 0;
+    let side = 1;
+    let W = 0;
+    let H = 0;
+
+    if (on) {
+      R.x = 1;
+      R.t = 1;
+      grab.setAttribute("aria-checked", "true");
+    }
+    if (statusEl) statusEl.textContent = on ? "LIGHT" : "DARK";
+
+    const pts: { x: number; y: number; vx: number; vy: number }[] = [];
+
+    const anchor = (): [number, number] => {
+      const c = Math.cos(TH.x);
+      const s = Math.sin(TH.x);
+      const y = WIRE + TUG.x + AY;
+      return [W / 2 + AX * c - y * s, AX * s + y * c];
+    };
+
+    const bulbAt = (): [number, number] => {
+      const c = Math.cos(TH.x);
+      const s = Math.sin(TH.x);
+      const y = WIRE + TUG.x + 24;
+      return [W / 2 - y * s, y * c];
+    };
+
+    function measure() {
+      W = scene!.clientWidth || 88;
+      H = scene!.clientHeight || 126;
+      if (!pts.length) {
+        const [ax, ay] = anchor();
+        for (let i = 0; i <= N; i++) {
+          pts.push({ x: ax, y: ay + i * SEG, vx: 0, vy: 0 });
+        }
+      }
+    }
+    measure();
+
+    function applySiteTheme(light: boolean) {
+      const targetTheme = light ? "light" : "dark";
+      try {
+        localStorage.setItem("theme", targetTheme);
+      } catch {}
+
+      const css = document.createElement("style");
+      css.appendChild(
+        document.createTextNode(
+          "*, *::before, *::after { transition: none !important; }",
+        ),
+      );
+      document.head.appendChild(css);
+
+      if (light) {
+        document.documentElement.classList.remove("dark");
+      } else {
+        document.documentElement.classList.add("dark");
+      }
+
+      window.getComputedStyle(css).opacity;
+      document.head.removeChild(css);
+
+      // Sync footer theme buttons if present
+      const lightBtn = document.getElementById("light-theme-button");
+      const darkBtn = document.getElementById("dark-theme-button");
+      const sysBtn = document.getElementById("system-theme-button");
+      [lightBtn, darkBtn, sysBtn].forEach((btn) => {
+        btn?.classList.remove("bg-black/5", "dark:bg-white/5");
+      });
+      const activeBtn = light ? lightBtn : darkBtn;
+      activeBtn?.classList.add("bg-black/5", "dark:bg-white/5");
+    }
+
+    function flip(to = !on, syncSite = true) {
+      if (to === on) return;
+      on = to;
+      grab!.setAttribute("aria-checked", String(on));
+      if (statusEl) statusEl.textContent = on ? "LIGHT" : "DARK";
+      BP.x = on ? 1.35 : 0.8;
+      TUG.v += 110;
+      const now = on;
+      after(0.14, () => {
+        if (now === on && syncSite) {
+          applySiteTheme(on);
+        }
+      });
+    }
+
+    const pin = (): [number, number] | null =>
+      held ? [held.x, held.y] : ghost ? [HX.x, HY.x] : null;
+
+    function pull() {
+      if (ghost || held) return;
+      const b = pts[N];
+      ghost = true;
+      armed = true;
+      side = -side;
+      HX.x = b.x;
+      HY.x = b.y;
+      HX.v = b.vx;
+      HY.v = b.vy;
+      const [ax, ay] = anchor();
+      HX.t = ax + side * 10;
+      HX.t = Math.min(Math.max(HX.t, 16), (W || 88) - 16);
+      HY.t = ay + L + 22;
+      after(0.65, () => {
+        ghost = false;
+      });
+    }
+
+    const local = (e: PointerEvent): [number, number] => {
+      const r = scene!.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
+
+    grab.addEventListener("pointerdown", (e) => {
+      const [x, y] = local(e);
+      const b = pts[N];
+      held = {
+        id: e.pointerId,
+        x: b.x,
+        y: b.y,
+        ox: b.x - x,
+        oy: b.y - y,
+        moved: 0,
+        sx: x,
+        sy: y,
+        flipped: false,
+      };
+      ghost = false;
+      armed = true;
+      try {
+        grab.setPointerCapture(e.pointerId);
+      } catch {}
+      grab.classList.add("is-held");
+    });
+
+    grab.addEventListener("pointermove", (e) => {
+      if (!held || e.pointerId !== held.id) return;
+      const [x, y] = local(e);
+      held.x = x + held.ox;
+      held.y = y + held.oy;
+      held.moved = Math.max(
+        held.moved,
+        Math.hypot(x - held.sx, y - held.sy),
+      );
+    });
+
+    function drop(e: PointerEvent) {
+      if (!held || e.pointerId !== held.id) return;
+      const tap = held.moved < 5 && !held.flipped && e.type === "pointerup";
+      held = null;
+      grab!.classList.remove("is-held");
+      if (tap) pull();
+    }
+
+    grab.addEventListener("pointerup", drop);
+    grab.addEventListener("pointercancel", drop);
+    grab.addEventListener("click", (e) => {
+      if (!e.detail) pull();
+    });
+
+    // Sync if external theme toggle (e.g., Footer buttons) changes html.dark
+    const observer = new MutationObserver(() => {
+      const pageIsLight = isPageLight();
+      if (pageIsLight !== on) {
+        flip(pageIsLight, false);
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    // Subtle initial sway on load so user notices it's physical & interactive
+    if (!reduce && pts.length > N) {
+      pts[N].vx = 65;
+    }
+
+    function frame(dt: number) {
+      [TH, TUG, R, BP, HX, HY, K].forEach((s) => step(s, dt));
+      if (dt <= 0) return;
+
+      const [ax, ay] = anchor();
+      const p = pin();
+      const b = pts[N];
+
+      let px = 0;
+      let py = 0;
+      stretch = 0;
+      lean = 0;
+      if (p) {
+        const dx = p[0] - ax;
+        const dy = p[1] - ay;
+        const d = Math.hypot(dx, dy) || 1;
+        const over = Math.max(0, d - L);
+        const give = MAXS * (1 - Math.exp(-over / 22));
+        const r = Math.min(d, L) + give;
+        px = ax + (dx / d) * r;
+        py = ay + (dy / d) * r;
+        stretch = give;
+        lean = over > 0 ? dx / d : 0;
+        if (over > 0) {
+          K.x = K.t = r / L;
+          K.v = 0;
+        }
+        if (armed && give > CLICK) {
+          armed = false;
+          flip();
+          if (held) held.flipped = true;
+          else after(0.12, () => { ghost = false; });
+        }
+      }
+      if (!p || !stretch) K.t = 1;
+      const seg = SEG * Math.max(1, K.x);
+      TUG.t = stretch * 0.22;
+      TH.t = clamp((-lean * stretch) / MAXS * 0.5, -0.3, 0.3);
+
+      const prev = pts.map((q) => [q.x, q.y]);
+      for (let i = 1; i <= N; i++) {
+        const q = pts[i];
+        const k = Math.exp(-(i === N ? 1.5 : 2.6) * dt);
+        q.vy += 1600 * dt;
+        q.vx *= k;
+        q.vy *= k;
+        const sp = Math.hypot(q.vx, q.vy);
+        if (sp > 1800) {
+          q.vx *= 1800 / sp;
+          q.vy *= 1800 / sp;
+        }
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+      }
+
+      for (let it = 0; it < 10; it++) {
+        pts[0].x = ax;
+        pts[0].y = ay;
+        if (p) {
+          b.x = px;
+          b.y = py;
+        }
+        for (let i = 0; i < N; i++) {
+          const a = pts[i];
+          const c = pts[i + 1];
+          const dx = c.x - a.x;
+          const dy = c.y - a.y;
+          const d = Math.hypot(dx, dy) || 1e-6;
+          const f = ((d - seg) / d) * 0.5;
+          const wa = i === 0 ? 0 : 1;
+          const wc = i + 1 === N ? (p ? 0 : 0.6) : 1;
+          const sum = wa + wc || 1;
+          a.x += (dx * f * wa) / sum * 2;
+          a.y += (dy * f * wa) / sum * 2;
+          c.x -= (dx * f * wc) / sum * 2;
+          c.y -= (dy * f * wc) / sum * 2;
+        }
+      }
+
+      pts[0].x = ax;
+      pts[0].y = ay;
+      if (p) {
+        b.x = px;
+        b.y = py;
+      }
+      for (let i = 1; i <= N; i++) {
+        pts[i].vx = (pts[i].x - prev[i][0]) / dt;
+        pts[i].vy = (pts[i].y - prev[i][1]) / dt;
+      }
+
+      R.t = on ? 1 : 0;
+      if (on) tune(R, 120, 21);
+      else tune(R, 170, 27);
+    }
+
+    function render() {
+      if (scene!.clientWidth !== W || scene!.clientHeight !== H) measure();
+      const th = TH.x;
+      const tug = TUG.x;
+      const b = pts[N];
+      const e = pts[N - 1];
+
+      let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 1; i < N; i++) {
+        d += `Q${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${((pts[i].x + pts[i + 1].x) / 2).toFixed(1)} ${((pts[i].y + pts[i + 1].y) / 2).toFixed(1)}`;
+      }
+      d += `L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+
+      const ang = Math.atan2(e.x - b.x, b.y - e.y);
+      const wl = WIRE + tug - 2;
+      const wd = `M${(W / 2).toFixed(1)} -2L${(W / 2 - Math.sin(th) * wl).toFixed(2)} ${(Math.cos(th) * wl).toFixed(2)}`;
+
+      rooms.forEach((o) => {
+        o.lamp.style.transform = `rotate(${th.toFixed(4)}rad)`;
+        o.wire.setAttribute("d", wd);
+        o.head.style.transform = `translateY(${(WIRE + tug).toFixed(2)}px)`;
+        o.bulb.style.transform = `scale(${BP.x.toFixed(4)})`;
+        o.path.setAttribute("d", d);
+        o.bead.style.transform = `translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px) rotate(${ang.toFixed(4)}rad)`;
+      });
+
+      grab!.style.transform = `translate(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px)`;
+
+      const [bx, by] = bulbAt();
+      const far = Math.hypot(Math.max(bx, W - bx), Math.max(by, H - by)) + 16;
+      const r = Math.max(0, R.x) * far;
+      lit!.style.visibility = r < 2 ? "hidden" : "visible";
+      lit!.style.clipPath = `circle(${r.toFixed(1)}px at ${bx.toFixed(1)}px ${by.toFixed(1)}px)`;
+    }
+
+    let last = performance.now();
+    function loop(now: number) {
+      const dt = Math.min((now - last) / 1000, 1 / 30);
+      last = now;
+      for (let i = timers.length - 1; i >= 0; i--) {
+        if ((timers[i].t -= dt) <= 0) {
+          timers.splice(i, 1)[0].fn();
+        }
+      }
+      const sub = 4;
+      for (let k = 0; k < sub; k++) {
+        frame(dt / sub);
+      }
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+</script>
