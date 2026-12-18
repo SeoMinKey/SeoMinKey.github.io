@@ -1,10 +1,10 @@
 ---
-title: "ODROID-H3 기반 홈 IoT 테스트베드"
-description: "SmartThings에서 Home Assistant로 확장·통합 중인 로컬 중심 리눅스 홈서버 및 다중 프로토콜(Zigbee·Matter·IR·WOL) IoT 테스트베드"
-date: "2026-11-12"
+title: "ODROID-H3 기반 홈 IoT 테스트베드 & 엣지 비전 AI"
+description: "SmartThings 클라우드 의존성을 제거한 Home Assistant 로컬 1-Tier 인프라 및 OpenVINO YOLO11n 어항 엣지 비전 AI 통합 테스트베드"
+date: "2026-12-18"
 category: "main"
 role: "System & IoT Architect"
-stack: ["ODROID-H3", "Ubuntu / Docker", "Nginx Proxy Manager", "Zigbee2MQTT / Matter", "Home Assistant"]
+stack: ["ODROID-H3", "Ubuntu / Docker", "Home Assistant / Z2M", "OpenCV / OpenVINO YOLO11n", "FastAPI"]
 ---
 
 ## 1. 문제 정의 (Problem)
@@ -48,3 +48,5 @@ stack: ["ODROID-H3", "Ubuntu / Docker", "Nginx Proxy Manager", "Zigbee2MQTT / Ma
 2. **외출 시 자동 소등:** 재실/위치 상태 기반으로 집 밖 이탈 시 방등 자동 전원 차단
 3. **WOL(Wake on LAN) 원격 부팅:** 서버 및 데스크톱 PC 매직 패킷 원격 부팅 및 Ping 기반 전원 상태 실시간 동기화
 4. **IR 가전 통합 및 Siri 로컬 음성 제어:** Zigbee IR 송신기(`SmartIR`)와 `HomeKit Bridge` 를 연동해 클라우드 지연 없이 에어컨·PC 전원 로컬 음성 제어
+5. **SmartThings API 유료화 대응 로컬 1-Tier 완전 이관:** 2026년 12월 SmartThings API 유료화 정책에 대응해 기존 Zigbee 센서(`MHO-C401N-z`)와 Moes 스위치(`ERS-10TZBVB-AA` `event` 모드)를 `Zigbee2MQTT` 로 직접 이관하고, 상태 우선 스마트 토글 자동화 구축
+6. **어항 엣지 비전 AI 모니터링 (`OpenVINO YOLO11n`):** USB QHD 웹캠(`2048×1536 MJPG` 4:3 풀 화각) + `FastAPI` MJPEG 관제 UI, `HSV + LAB a-채널 + Top-Hat` 부트스트랩 라벨링 → `Roboflow` 정제 → `YOLO11n` 파인튜닝 → `OpenVINO` 엣지 추론으로 체리새우 개체수·활동량 및 여과기 출수 유동량 실시간 감시 구현
