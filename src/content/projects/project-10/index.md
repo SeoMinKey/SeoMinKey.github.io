@@ -1,10 +1,10 @@
 ---
-title: "3D 프린팅 공룡 LED 인터랙티브 오브제 — 풀사이클 메이커 제작"
-description: "3D 모델링·프린팅 출력물 타공 및 아세톤 훈증·아크릴 채색 후가공부터 3파이 LED 납땜·센서 회로 구현까지 전 공정을 완결한 하드웨어 프로젝트"
+title: "아두이노 쥬라기공원 인큐베이터 — 서보모터 & 3D 프린팅"
+description: "3D 모델링·프린팅 출력물 타공 및 아세톤 훈증·아크릴 채색 후가공부터 3파이 LED 납땜·서보모터·센서 회로 구현까지 완결한 하드웨어 프로젝트"
 date: "2022-05-31"
 category: "side"
 role: "3D 모델링 · 후가공 · 회로 납땜 · 임베디드 개발 (트레셋)"
-stack: ["3D Modeling / Printing", "Arduino", "3mm LED / Soldering", "Sensor Circuit", "Post-Processing"]
+stack: ["Arduino", "Servo Motor", "3D Printing", "3mm LED / Soldering", "Post-Processing"]
 demoURL: "https://youtu.be/ooMAm853jHM"
 ---
 
