@@ -186,7 +186,7 @@
 </style>
 
 <script>
-  (() => {
+  function initPullCord() {
     const scene = document.getElementById("pull-cord-scene");
     const lit = document.getElementById("pull-cord-lit");
     const grab = document.getElementById("pull-cord-grab");
@@ -592,6 +592,10 @@
 
     let last = performance.now();
     function loop(now: number) {
+      if (!scene!.isConnected) {
+        observer.disconnect();
+        return;
+      }
       const dt = Math.min((now - last) / 1000, 1 / 30);
       last = now;
       for (let i = timers.length - 1; i >= 0; i--) {
@@ -607,5 +611,8 @@
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
-  })();
+  }
+
+  initPullCord();
+  document.addEventListener("astro:page-load", initPullCord);
 </script>
