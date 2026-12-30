@@ -5,6 +5,7 @@ date: "2026-12-18"
 category: "main"
 role: "System & IoT Architect"
 stack: ["ODROID-H3", "Ubuntu / Docker", "Home Assistant / Z2M", "OpenCV / OpenVINO YOLO11n", "FastAPI"]
+repoURL: "https://github.com/SeoMinKey/fish-vision"
 ---
 
 ## 1. 문제 정의 (Problem)
