@@ -5,7 +5,7 @@ export const SITE: Site = {
   ROLE: "IoT & System Engineer",
   DESCRIPTION:
     "현실의 다양한 문제들을 해결하는 IoT·시스템 엔지니어 서민기(Minki Seo)의 포트폴리오입니다.",
-  EMAIL: "tjalsrl6751@gmail.com",
+  EMAIL: "minkey.dev@gmail.com",
   NUM_PROJECTS_ON_HOMEPAGE: 3,
 };
 
